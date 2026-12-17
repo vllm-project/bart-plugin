@@ -114,3 +114,7 @@ def test_bart_config_rejects_non_mrv2_runner():
 
 def test_bart_config_accepts_mrv2_runner():
     BartMRV2Config.verify_and_update_config(SimpleNamespace(use_v2_model_runner=True))
+
+
+def test_bart_config_accepts_config_without_runner_flag():
+    BartMRV2Config.verify_and_update_config(SimpleNamespace())

@@ -25,7 +25,8 @@ class BartMRV2Config(VerifyAndUpdateConfig):
 
     @staticmethod
     def verify_and_update_config(vllm_config: "VllmConfig") -> None:
-        if not vllm_config.use_v2_model_runner:
+        # vLLM 0.34 removed the flag along with Model Runner V1.
+        if not getattr(vllm_config, "use_v2_model_runner", True):
             raise ValueError(
                 "BART-family models require the V2 model runner. "
                 "Unset VLLM_USE_V2_MODEL_RUNNER or set it to 1."

@@ -7,7 +7,7 @@ import vllm.config.vllm as vllm_config_module
 from vllm.model_executor.models.config import MODELS_CONFIG_MAP
 
 from vllm_bart_plugin.config import (
-    BART_ARCHITECTURES,
+    ENCODER_DECODER_ARCHITECTURES,
     BartMRV2Config,
     register_bart_config,
 )
@@ -27,12 +27,12 @@ def test_register_bart_config_marks_architectures_as_default_mrv2(monkeypatch):
     )
     saved = {
         architecture: MODELS_CONFIG_MAP.pop(architecture, None)
-        for architecture in BART_ARCHITECTURES
+        for architecture in ENCODER_DECODER_ARCHITECTURES
     }
     try:
         register_bart_config()
 
-        for architecture in BART_ARCHITECTURES:
+        for architecture in ENCODER_DECODER_ARCHITECTURES:
             assert MODELS_CONFIG_MAP[architecture] is BartMRV2Config
             assert (
                 architecture in vllm_config_module.DEFAULT_V2_MODEL_RUNNER_ARCHITECTURES
@@ -66,12 +66,12 @@ def test_register_bart_config_supports_uncached_mrv2_defaults(monkeypatch):
     )
     saved = {
         architecture: MODELS_CONFIG_MAP.pop(architecture, None)
-        for architecture in BART_ARCHITECTURES
+        for architecture in ENCODER_DECODER_ARCHITECTURES
     }
     try:
         register_bart_config()
 
-        for architecture in BART_ARCHITECTURES:
+        for architecture in ENCODER_DECODER_ARCHITECTURES:
             assert architecture in (
                 vllm_config_module.DEFAULT_V2_MODEL_RUNNER_ARCHITECTURES
             )
@@ -89,12 +89,12 @@ def test_register_bart_config_without_mrv2_allowlist(monkeypatch):
     )
     saved = {
         architecture: MODELS_CONFIG_MAP.pop(architecture, None)
-        for architecture in BART_ARCHITECTURES
+        for architecture in ENCODER_DECODER_ARCHITECTURES
     }
     try:
         register_bart_config()
 
-        for architecture in BART_ARCHITECTURES:
+        for architecture in ENCODER_DECODER_ARCHITECTURES:
             assert MODELS_CONFIG_MAP[architecture] is BartMRV2Config
         assert not hasattr(vllm_config_module, "DEFAULT_V2_MODEL_RUNNER_ARCHITECTURES")
     finally:

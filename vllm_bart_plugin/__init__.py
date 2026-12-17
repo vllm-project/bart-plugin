@@ -15,6 +15,10 @@ _MODEL_REGISTRATIONS = (
         "Florence2ForConditionalGeneration",
         "vllm_bart_plugin.florence2:Florence2ForConditionalGeneration",
     ),
+    (
+        "M2M100ForConditionalGeneration",
+        "vllm_bart_plugin.nllb:M2M100ForConditionalGeneration",
+    ),
 )
 
 

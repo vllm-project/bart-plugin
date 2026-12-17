@@ -1,6 +1,6 @@
 # vLLM BART Model Plugin
 
-This plugin adds support for BART (Bidirectional and Auto-Regressive Transformers) and Florence-2 models to vLLM's inference engine.
+This plugin adds support for BART (Bidirectional and Auto-Regressive Transformers), Florence-2, and NLLB (No Language Left Behind) models to vLLM's inference engine.
 
 ## Overview
 
@@ -95,6 +95,22 @@ for o in outputs:
 ### Florence-2
 
 For Florence-2 vision-language models, see `example_florence2_usage.py`.
+
+### NLLB translation
+
+Use the Python interface with vLLM 0.34 or 0.35. Pass the source and target language codes for each request so that a batch can contain several language pairs.
+
+```python
+from vllm import LLM, SamplingParams
+from vllm_bart_plugin.nllb import make_nllb_prompt
+
+llm = LLM(model="facebook/nllb-200-distilled-600M", generation_config="vllm", enforce_eager=True)
+prompt = make_nllb_prompt("Der Zug fährt um acht Uhr ab.", "deu_Latn", "eng_Latn", tokenizer=llm.get_tokenizer())
+result = llm.generate([prompt], SamplingParams(temperature=0, max_tokens=64))
+print(result[0].outputs[0].text)
+```
+
+See [example_nllb_usage.py](example_nllb_usage.py) for a mixed-language batch. The OpenAI-compatible completion adapter only handles BART and Florence-2.
 
 ## Plugin Architecture
 
@@ -198,6 +214,7 @@ bart-plugin/
 │   ├── __init__.py          # Plugin registration
 │   ├── bart.py              # BART model implementation
 │   ├── florence2.py         # Florence-2 model implementation
+│   ├── nllb.py              # NLLB translation and language tokens
 │   ├── config.py            # MRV2 config hooks
 │   └── openai_serving.py    # OpenAI completion prompt adapter
 ├── pyproject.toml           # Package configuration and entry points
@@ -217,6 +234,12 @@ pre-commit install
 
 # Run fast tests
 pytest -m tests/
+```
+
+To compare NLLB generation with Hugging Face Transformers on Linux with an NVIDIA GPU, select a checkpoint explicitly. The test loads both models on the same device.
+
+```bash
+NLLB_TEST_MODELS=facebook/nllb-200-distilled-600M uv run --no-sync pytest tests/test_nllb_inference.py -v
 ```
 
 ## Troubleshooting

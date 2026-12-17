@@ -798,6 +798,8 @@ class BartDecoder(nn.Module):
 
 
 class BartModel(nn.Module, SupportsQuant):
+    _encoder_cls = BartEncoder
+    _decoder_cls = BartDecoder
     _tied_weights_keys = [
         "encoder.embed_tokens.weight",
         "decoder.embed_tokens.weight",
@@ -821,10 +823,10 @@ class BartModel(nn.Module, SupportsQuant):
         self.vocab_size = config.vocab_size + lora_vocab
         self.org_vocab_size = config.vocab_size
 
-        self.encoder = BartEncoder(
+        self.encoder = self._encoder_cls(
             config, cache_config, quant_config=quant_config, prefix=f"{prefix}.encoder"
         )
-        self.decoder = BartDecoder(
+        self.decoder = self._decoder_cls(
             config, cache_config, quant_config=quant_config, prefix=f"{prefix}.decoder"
         )
 

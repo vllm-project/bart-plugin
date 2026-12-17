@@ -59,6 +59,15 @@ def test_is_bart_model_matches_architecture_fallback():
     assert _is_bart_model(model_config)
 
 
+def test_nllb_does_not_use_bart_completion_prompt_adapter():
+    model_config = SimpleNamespace(
+        hf_config=SimpleNamespace(model_type="m2m_100"),
+        architectures=["M2M100ForConditionalGeneration"],
+    )
+
+    assert not _is_bart_model(model_config)
+
+
 def test_patch_preprocess_completion_wraps_prompt():
     class FakeServing:
         def __init__(self):

@@ -18,6 +18,7 @@ BART_ARCHITECTURES = (
     "BartForConditionalGeneration",
     "Florence2ForConditionalGeneration",
 )
+ENCODER_DECODER_ARCHITECTURES = (*BART_ARCHITECTURES, "M2M100ForConditionalGeneration")
 
 
 class BartMRV2Config(VerifyAndUpdateConfig):
@@ -25,7 +26,8 @@ class BartMRV2Config(VerifyAndUpdateConfig):
 
     @staticmethod
     def verify_and_update_config(vllm_config: "VllmConfig") -> None:
-        if not vllm_config.use_v2_model_runner:
+        # vLLM 0.34 removed the flag along with Model Runner V1.
+        if not getattr(vllm_config, "use_v2_model_runner", True):
             raise ValueError(
                 "BART-family models require the V2 model runner. "
                 "Unset VLLM_USE_V2_MODEL_RUNNER or set it to 1."
@@ -34,7 +36,7 @@ class BartMRV2Config(VerifyAndUpdateConfig):
 
 def register_bart_config() -> None:
     """Register BART-family config hooks and default MRV2 selection."""
-    for architecture in BART_ARCHITECTURES:
+    for architecture in ENCODER_DECODER_ARCHITECTURES:
         MODELS_CONFIG_MAP[architecture] = BartMRV2Config
 
     current = getattr(
@@ -44,7 +46,7 @@ def register_bart_config() -> None:
         # vLLM 0.31+ selects MRV2 by default for every architecture.
         return
     vllm_config_module.DEFAULT_V2_MODEL_RUNNER_ARCHITECTURES = frozenset(
-        (*current, *BART_ARCHITECTURES)
+        (*current, *ENCODER_DECODER_ARCHITECTURES)
     )
     defaults = getattr(
         vllm_config_module,
